@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧩 日本語文法クイズ (〜たことがある) 🧩</title>
+    <style>
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f0f7f4;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .quiz-container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+        }
+        h1 {
+            color: #2d6a4f;
+            font-size: 22px;
+            margin-bottom: 5px;
+        }
+        .subtitle {
+            color: #52b788;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 25px;
+        }
+        .question-box {
+            background-color: #f8f9fa;
+            border-left: 5px solid #2d6a4f;
+            padding: 15px;
+            text-align: left;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+        .hint {
+            font-size: 13px;
+            color: #6c757d;
+            margin-top: 5px;
+            font-style: italic;
+        }
+        input[type="text"] {
+            width: 80%;
+            padding: 12px;
+            font-size: 16px;
+            border: 2px solid #ced4da;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        input[type="text"]:focus {
+            border-color: #52b788;
+        }
+        button {
+            background-color: #2d6a4f;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.2s;
+        }
+        button:hover {
+            background-color: #1b4332;
+        }
+        .result-message {
+            margin-top: 20px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .score-display {
+            font-size: 20px;
+            color: #2d6a4f;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+        .restart-btn {
+            background-color: #52b788;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container" id="quiz-app">
+    <h1>🧩 日本語文法クイズ 🧩</h1>
+    <div class="subtitle">〜たことがある (Experience)</div>
+    
+    <div id="game-section">
+        <div class="question-box">
+            <div id="question-text"></div>
+            <div id="hint-text" class="hint"></div>
+        </div>
+        <input type="text" id="user-answer" placeholder="ここに答えを入力してね" autocomplete="off">
+        <br>
+        <button onclick="checkAnswer()">回答する (Submit)</button>
+        <div id="feedback" class="result-message"></div>
+    </div>
+
+    <div id="result-section" style="display: none;">
+        <h2>🎉 クイズ終了！ 🎉</h2>
+        <div id="final-score" class="score-display"></div>
+        <button class="restart-btn" onclick="restartGame()">もう一度挑戦する</button>
+    </div>
+</div>
+
+<script>
+    const quizData = [
+        {
+            eng: "I have been to Okinawa. 🌊",
+            jp: "沖縄に（　）ことがあります。",
+            hint: "Hint: Plain past form of 行きます (to go)",
+            answers: ["行った", "いった"]
+        },
+        {
+            eng: "I have eaten Okonomiyaki. 🥢",
+            jp: "お好み焼きを（　）ことがあります。",
+            hint: "Hint: Plain past form of 食べます (to eat)",
+            answers: ["食べた", "たべた"]
+        },
+        {
+            eng: "Have you ever watched Awa Odori? 💃",
+            jp: "阿波踊りを（　）ことがありますか。",
+            hint: "Hint: Plain past form of 見ます (to watch)",
+            answers: ["見た", "みた"]
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+
+    function loadQuestion() {
+        if (currentQuestionIndex < quizData.length) {
+            const currentQuiz = quizData[currentQuestionIndex];
+            document.getElementById("question-text").innerHTML = `<strong>${currentQuiz.eng}</strong><br>${currentQuiz.jp}`;
+            document.getElementById("hint-text").innerText = currentQuiz.hint;
+            document.getElementById("user-answer").value = "";
+            document.getElementById("feedback").innerText = "";
+        } else {
+            showResults();
+        }
+    }
+
+    function checkAnswer() {
+        const userAnswer = document.getElementById("user-answer").value.trim();
+        if (userAnswer === "") {
+            alert("答えを入力してね！");
+            return;
+        }
+
+        const currentQuiz = quizData[currentQuestionIndex];
+        const feedbackDiv = document.getElementById("feedback");
+
+        if (currentQuiz.answers.includes(userAnswer)) {
+            feedbackDiv.innerHTML = "<span style='color: #2d6a4f;'>🟢 正解！ (Correct!)</span>";
+            score++;
+        } else {
+            feedbackDiv.innerHTML = `<span style='color: #e63946;'>❌ 惜しい！ 正解は「${currentQuiz.answers[0]}」</span>`;
+        }
+
+        // 1.5秒後に自動で次の問題へ
+        currentQuestionIndex++;
+        setTimeout(loadQuestion, 1500);
+    }
+
+    function showResults() {
+        document.getElementById("game-section").style.display = "none";
+        document.getElementById("result-section").style.display = "block";
+        document.getElementById("final-score").innerText = `あなたのスコア: ${score} / ${quizData.length}`;
+    }
+
+    function restartGame() {
+        currentQuestionIndex = 0;
+        score = 0;
+        document.getElementById("game-section").style.display = "block";
+        document.getElementById("result-section").style.display = "none";
+        loadQuestion();
+    }
+
+    // アプリ起動
+    loadQuestion();
+</script>
+
+</body>
+</html>
